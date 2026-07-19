@@ -7,17 +7,28 @@ Traditional retrieval-augmented generation systems often struggle with maintaini
 ## Project layout
 
 ```
-main.py                          # entry point: load a PDF, build the graph, run a query
+scripts/
+├── build_index.py                # load a PDF, build the graph, pickle it to disk
+└── run_query.py                  # load a pickled index and answer a query
 data/                             # source documents (e.g. Understanding_Climate_Change.pdf)
-graph_rag/                        # the package
-├── config.py                     # setup_environment(): .env, nltk downloads
-├── models.py                     # Concepts, AnswerCheck (pydantic)
+src/graphrag/                     # the package
+├── config.py                     # Settings dataclass: env vars, build_llm()/build_embeddings()
+├── models.py                     # Concepts, AnswerCheck (pydantic), QueryResult
 ├── document_processor.py         # DocumentProcessor: chunking + FAISS vector store
 ├── knowledge_graph.py            # KnowledgeGraph: nodes, concept extraction, edges
 ├── query_engine.py               # QueryEngine: retrieval + graph traversal + answer
 ├── visualizer.py                 # Visualizer: plots the traversal path
-└── pipeline.py                   # GraphRAG: orchestrates all of the above
+├── logging_config.py             # structured logging setup
+└── graph_rag.py                  # GraphRAG: orchestrates all of the above
+tests/                            # pytest suite
 helper/                           # trimmed reference files (RAG_TECHNIQUES)
+```
+
+Run it with:
+
+```
+python scripts/build_index.py --source data/Understanding_Climate_Change.pdf
+python scripts/run_query.py --query "What is the main cause of climate change?"
 ```
 
 Models run locally via [Ollama](https://ollama.com) — chat with `qwen2.5:7b`, embeddings with `nomic-embed-text`. No API keys required.
